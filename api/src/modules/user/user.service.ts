@@ -36,17 +36,9 @@ export class UserService {
   }
 
   async findOne(id: number) {
-    const user = await this.userRepo.findOne({ where: { id } });
-
-    if (!user) {
-      throw new NotFoundException("User not found");
-    }
-
-    return user;
-  }
-
-  async findByEmail(email: string) {
-    const user = await this.userRepo.findOne({ where: { email } });
+    const user = await this.userRepo.findOne({
+      where: { id },
+    });
 
     if (!user) {
       throw new NotFoundException("User not found");

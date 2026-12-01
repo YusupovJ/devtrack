@@ -6,10 +6,10 @@ export class Session {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
-  refreshToken: string;
+  @Column("varchar", { nullable: true })
+  refreshToken: string | null;
 
-  @ManyToOne(() => User)
+  @ManyToOne(() => User, { onDelete: "CASCADE" })
   user: User;
 
   @CreateDateColumn()

@@ -1,5 +1,4 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common";
-import { Request } from "express";
 import { JWTService } from "../services/jwt.service.js";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Session } from "../../modules/auth/entities/session.entity.js";
@@ -21,7 +20,7 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException("Access token not provided");
     }
 
-    const payload = this.jwtService.verifyToken(accessToken);
+    const payload = this.jwtService.verifyAccessToken(accessToken);
     if (!payload) {
       throw new UnauthorizedException("Invalid access token");
     }

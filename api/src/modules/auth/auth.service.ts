@@ -1,11 +1,13 @@
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 import { LoginDto } from "./dto/login.dto.js";
 import { UserService } from "../user/user.service.js";
 import { JWTService } from "../../common/services/jwt.service.js";
-import { ITokenPayload } from "../../common/types/index.js";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { Session } from "./entities/session.entity.js";
+import { User } from "../user/entities/user.entity.js";
+import bcrypt from "bcrypt";
+import { ITokenPayload } from "../../common/types/index.js";
 import { RegisterDto } from "./dto/register.dto.js";
 
 @Injectable()
@@ -14,34 +16,44 @@ export class AuthService {
     private userService: UserService,
     private jwtService: JWTService,
     @InjectRepository(Session) private sessionRepo: Repository<Session>,
+    @InjectRepository(User) private userRepo: Repository<User>,
   ) {}
 
   async login(loginDto: LoginDto) {
-    const user = await this.userService.findByEmail(loginDto.email);
-    const session = this.sessionRepo.create({ user });
+    const user = await this.userRepo.findOne({
+      where: { email: loginDto.email },
+      select: { id: true, password: true },
+    });
 
-    return await this.createSession(user.id, session);
-  }
+    if (!user) {
+      throw new BadRequestException("Email or password is wrong");
+    }
 
-  async register(registerDto: RegisterDto) {
-    const user = await this.userService.create(registerDto);
-    const session = this.sessionRepo.create({ user });
+    const comparePassword = await bcrypt.compare(loginDto.password, user.password);
 
-    return await this.createSession(user.id, session);
-  }
+    if (!comparePassword) {
+      throw new BadRequestException("Email or password is wrong");
+    }
 
-  private async createSession(userId: number, session: Session) {
+    const session = await this.sessionRepo.save({
+      user,
+      refreshToken: null,
+    });
+
     const payload: ITokenPayload = {
-      userId,
       sessionId: session.id,
+      userId: user.id,
     };
 
-    const accessToken = this.jwtService.signToken(payload, "20m");
-    const refreshToken = this.jwtService.signToken(payload, "15d");
+    const accessToken = this.jwtService.signAccessToken(payload);
+    const refreshToken = this.jwtService.signRefreshToken(payload);
 
-    session.refreshToken = refreshToken;
-    await this.sessionRepo.save(session);
+    await this.sessionRepo.update(session.id, {
+      refreshToken,
+    });
 
     return { accessToken, refreshToken };
   }
+
+  async register(register: RegisterDto) {}
 }

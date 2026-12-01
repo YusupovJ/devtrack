@@ -9,5 +9,8 @@ export default () => ({
     name: process.env.POSTGRES_DB,
     password: process.env.POSTGRES_PASSWORD,
   },
-  jwtSecret: process.env.JWT_SECRET,
+  jwt: {
+    accessSecret: process.env.JWT_ACCESS_SECRET,
+    refreshSecret: process.env.JWT_REFRESH_SECRET,
+  },
 });
