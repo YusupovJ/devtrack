@@ -16,6 +16,7 @@ export class AuthGuard implements CanActivate {
     const req = context.switchToHttp().getRequest<AuthRequest>();
 
     const [type, accessToken] = req.headers.authorization?.split(" ") ?? [];
+    console.log(req.headers);
     if (type !== "Bearer" || !accessToken) {
       throw new UnauthorizedException("Access token not provided");
     }

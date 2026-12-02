@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { LoginDto } from "./dto/login.dto.js";
 import { UserService } from "../user/user.service.js";
 import { JWTService } from "../../common/services/jwt.service.js";
@@ -7,7 +7,7 @@ import { Repository } from "typeorm";
 import { Session } from "./entities/session.entity.js";
 import { User } from "../user/entities/user.entity.js";
 import bcrypt from "bcrypt";
-import { ITokenPayload } from "../../common/types/index.js";
+import { type ITokenPayload } from "../../common/types/index.js";
 import { RegisterDto } from "./dto/register.dto.js";
 
 @Injectable()
@@ -35,6 +35,68 @@ export class AuthService {
       throw new BadRequestException("Email or password is wrong");
     }
 
+    return this.createSession(user);
+  }
+
+  async register(registerDto: RegisterDto) {
+    const user = await this.userService.create(registerDto);
+    return this.createSession(user);
+  }
+
+  async refresh(refreshToken: string) {
+    const payload = this.jwtService.verifyRefreshToken(refreshToken);
+
+    if (!payload) {
+      throw new BadRequestException("Refresh token invalid");
+    }
+
+    const session = await this.sessionRepo.findOne({
+      where: {
+        id: payload.sessionId,
+        user: { id: payload.userId },
+      },
+    });
+
+    if (!session?.refreshToken) {
+      throw new NotFoundException("Session not found");
+    }
+
+    const compareRefreshTokens = this.jwtService.compareRefreshToken(refreshToken, session.refreshToken);
+
+    if (!compareRefreshTokens) {
+      throw new BadRequestException("Wrong refresh token");
+    }
+
+    const accessToken = this.jwtService.signAccessToken(payload);
+    const newRefreshToken = this.jwtService.signRefreshToken(payload);
+
+    const hashedRefreshToken = this.jwtService.hashRefreshToken(newRefreshToken);
+
+    await this.sessionRepo.update(session.id, {
+      refreshToken: hashedRefreshToken,
+    });
+
+    return { accessToken, refreshToken };
+  }
+
+  async logout(payload: ITokenPayload) {
+    const session = await this.sessionRepo.findOne({
+      where: {
+        id: payload.sessionId,
+        user: { id: payload.userId },
+      },
+    });
+
+    if (!session) {
+      throw new NotFoundException("Session not found");
+    }
+
+    await this.sessionRepo.delete(session.id);
+
+    return { success: true };
+  }
+
+  private async createSession(user: User) {
     const session = await this.sessionRepo.save({
       user,
       refreshToken: null,
@@ -47,13 +109,12 @@ export class AuthService {
 
     const accessToken = this.jwtService.signAccessToken(payload);
     const refreshToken = this.jwtService.signRefreshToken(payload);
+    const hashedRefreshToken = this.jwtService.hashRefreshToken(refreshToken);
 
     await this.sessionRepo.update(session.id, {
-      refreshToken,
+      refreshToken: hashedRefreshToken,
     });
 
     return { accessToken, refreshToken };
   }
-
-  async register(register: RegisterDto) {}
 }

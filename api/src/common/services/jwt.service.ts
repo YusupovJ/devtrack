@@ -3,17 +3,21 @@ import { ConfigService } from "@nestjs/config";
 import jwt, { type SignOptions } from "jsonwebtoken";
 import { type ITokenPayload } from "../types/index.js";
 import { ACCESS_EXPIRES_IN_SECONDS, REFRESH_EXPIRES_IN_SECONDS } from "../constants/index.js";
+import { createHmac, timingSafeEqual } from "crypto";
 
 @Injectable()
 export class JWTService {
   private jwtAccessSecret: string;
   private jwtRefreshSecret: string;
+  private jwtRefreshHash: string;
 
   private refreshExpiresIn: SignOptions["expiresIn"];
   private accessExpiresIn: SignOptions["expiresIn"];
+
   constructor(private configService: ConfigService) {
     this.jwtAccessSecret = this.configService.getOrThrow<string>("jwt.accessSecret");
     this.jwtRefreshSecret = this.configService.getOrThrow<string>("jwt.refreshSecret");
+    this.jwtRefreshHash = this.configService.getOrThrow<string>("jwt.refreshHash");
 
     this.accessExpiresIn = ACCESS_EXPIRES_IN_SECONDS;
     this.refreshExpiresIn = REFRESH_EXPIRES_IN_SECONDS;
@@ -41,5 +45,15 @@ export class JWTService {
     } catch {
       return;
     }
+  }
+
+  hashRefreshToken(refreshToken: string) {
+    return createHmac("sha256", this.jwtRefreshHash).update(refreshToken).digest("hex");
+  }
+
+  compareRefreshToken(refreshToken: string, encrypted: string) {
+    const a = Buffer.from(this.hashRefreshToken(refreshToken), "hex");
+    const b = Buffer.from(encrypted, "hex");
+    return a.length === b.length && timingSafeEqual(a, b);
   }
 }

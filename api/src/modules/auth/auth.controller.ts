@@ -1,10 +1,22 @@
-import { Body, Controller, HttpCode, Post, Res } from "@nestjs/common";
+import { Body, Controller, Cookies, Delete, HttpCode, Post, Res, UseGuards } from "@nestjs/common";
 import { AuthService } from "./auth.service.js";
 import { LoginDto } from "./dto/login.dto.js";
-import { ApiBadRequestResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import {
+  ApiBadRequestResponse,
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from "@nestjs/swagger";
 import { type Response } from "express";
 import { getRefreshCookiesOptions } from "../../config/cookie.js";
 import { ConfigService } from "@nestjs/config";
+import { RegisterDto } from "./dto/register.dto.js";
+import { AuthGuard } from "../../common/guards/auth.guard.js";
+import { AuthPayload } from "../../common/decorators/auth-payload.decorator.js";
+import { type ITokenPayload } from "../../common/types/index.js";
 
 @Controller("auth")
 @ApiTags("Auth")
@@ -25,8 +37,36 @@ export class AuthController {
     return { accessToken };
   }
 
-  // @Post("register")
-  // async register(@Body() registerDto: RegisterDto) {
-  //   return this.authService.register(registerDto);
-  // }
+  @Post("register")
+  @ApiOperation({ summary: "Register" })
+  @ApiCreatedResponse({ description: "Returns access token", example: { accessToken: "string" } })
+  @ApiConflictResponse({ description: "User already exists" })
+  async register(@Body() registerDto: RegisterDto, @Res({ passthrough: true }) res: Response) {
+    const { accessToken, refreshToken } = await this.authService.register(registerDto);
+    res.cookie("refreshToken", refreshToken, getRefreshCookiesOptions(this.configService));
+    return { accessToken };
+  }
+
+  @Post("refresh")
+  @HttpCode(200)
+  @ApiOperation({ summary: "Refresh token" })
+  @ApiOkResponse({ description: "Updates tokens", example: { accessToken: "string" } })
+  @ApiBadRequestResponse({ description: "Wrong or invalid refresh token" })
+  @ApiNotFoundResponse({ description: "Session not found" })
+  @UseGuards(AuthGuard)
+  async refresh(@Cookies("refreshToken") refreshToken: string, @Res({ passthrough: true }) res: Response) {
+    const tokens = await this.authService.refresh(refreshToken);
+    res.cookie("refreshToken", tokens.refreshToken, getRefreshCookiesOptions(this.configService));
+    return { accessToken: tokens.accessToken };
+  }
+
+  @Delete("Logout")
+  @ApiOperation({ summary: "Logout account" })
+  @ApiOkResponse({ description: "Logout the account", example: { success: true } })
+  @ApiNotFoundResponse({ description: "Session not found" })
+  @UseGuards(AuthGuard)
+  async logout(@Res({ passthrough: true }) res: Response, @AuthPayload() payload: ITokenPayload) {
+    res.clearCookie("refreshToken", getRefreshCookiesOptions(this.configService));
+    return this.authService.logout(payload);
+  }
 }
