@@ -33,7 +33,11 @@ export class JWTService {
 
   verifyAccessToken(accessToken: string): ITokenPayload | undefined {
     try {
-      return jwt.verify(accessToken, this.jwtAccessSecret, { algorithms: ["HS256"] }) as ITokenPayload;
+      const jwtPayload = jwt.verify(accessToken, this.jwtAccessSecret, { algorithms: ["HS256"] }) as ITokenPayload;
+      return {
+        sessionId: jwtPayload.sessionId,
+        userId: jwtPayload.userId,
+      };
     } catch {
       return;
     }
@@ -41,7 +45,11 @@ export class JWTService {
 
   verifyRefreshToken(refreshToken: string): ITokenPayload | undefined {
     try {
-      return jwt.verify(refreshToken, this.jwtRefreshSecret, { algorithms: ["HS256"] }) as ITokenPayload;
+      const jwtPayload = jwt.verify(refreshToken, this.jwtRefreshSecret, { algorithms: ["HS256"] }) as ITokenPayload;
+      return {
+        sessionId: jwtPayload.sessionId,
+        userId: jwtPayload.userId,
+      };
     } catch {
       return;
     }

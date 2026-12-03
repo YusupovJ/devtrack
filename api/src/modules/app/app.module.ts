@@ -7,6 +7,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { TypeOrmConfigService } from "../../config/typeorm.js";
 import { UserModule } from "../user/user.module.js";
 import { AuthModule } from "../auth/auth.module.js";
+import { ScheduleModule } from "@nestjs/schedule";
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { AuthModule } from "../auth/auth.module.js";
       useClass: TypeOrmConfigService,
       inject: [ConfigService],
     }),
+    ScheduleModule.forRoot(),
     UserModule,
     AuthModule,
   ],

@@ -23,7 +23,16 @@ async function bootstrap() {
     .setTitle("Devtrack API")
     .setDescription("Todo & Task tracking application REST API")
     .setVersion("1.0")
-    .addBearerAuth()
+    .addBearerAuth(
+      {
+        name: "Authorization",
+        bearerFormat: "Bearer",
+        scheme: "Bearer",
+        type: "http",
+        in: "Header",
+      },
+      "access-token",
+    )
     .build();
 
   const documentFactory = () => SwaggerModule.createDocument(app, swaggerConfig);

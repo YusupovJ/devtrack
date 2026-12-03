@@ -17,7 +17,7 @@ export class RegisterDto {
   @IsString()
   @MinLength(8)
   @MaxLength(64)
-  @Matches(DIGIT_OR_SYMBOL_REGEX, { message: "Password must contain digits or symbols" })
-  @Matches(UPPER_AND_LOWER_REGEX, { message: "Password must contain upper and lower case letters" })
+  @Matches(DIGIT_OR_SYMBOL_REGEX, { message: "password must contain digits or symbols" })
+  @Matches(UPPER_AND_LOWER_REGEX, { message: "password must contain upper and lower case letters" })
   password: string;
 }

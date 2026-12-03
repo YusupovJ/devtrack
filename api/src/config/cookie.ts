@@ -9,7 +9,7 @@ export const getRefreshCookiesOptions = (configService: ConfigService): CookieOp
     httpOnly: true,
     secure: !isDev,
     sameSite: "lax",
-    path: "/auth",
+    path: "/auth/refresh",
     maxAge: REFRESH_EXPIRES_IN_SECONDS * 1000,
   };
 };

@@ -9,6 +9,7 @@ import { User } from "../user/entities/user.entity.js";
 import bcrypt from "bcrypt";
 import { type ITokenPayload } from "../../common/types/index.js";
 import { RegisterDto } from "./dto/register.dto.js";
+import { randomUUID } from "crypto";
 
 @Injectable()
 export class AuthService {
@@ -24,14 +25,9 @@ export class AuthService {
       where: { email: loginDto.email },
       select: { id: true, password: true },
     });
+    const comparePassword = await bcrypt.compare(loginDto.password, user?.password || "");
 
-    if (!user) {
-      throw new BadRequestException("Email or password is wrong");
-    }
-
-    const comparePassword = await bcrypt.compare(loginDto.password, user.password);
-
-    if (!comparePassword) {
+    if (!user || !comparePassword) {
       throw new BadRequestException("Email or password is wrong");
     }
 
@@ -55,6 +51,10 @@ export class AuthService {
         id: payload.sessionId,
         user: { id: payload.userId },
       },
+      select: {
+        id: true,
+        refreshToken: true,
+      },
     });
 
     if (!session?.refreshToken) {
@@ -64,6 +64,7 @@ export class AuthService {
     const compareRefreshTokens = this.jwtService.compareRefreshToken(refreshToken, session.refreshToken);
 
     if (!compareRefreshTokens) {
+      await this.sessionRepo.delete(session.id);
       throw new BadRequestException("Wrong refresh token");
     }
 
@@ -76,7 +77,7 @@ export class AuthService {
       refreshToken: hashedRefreshToken,
     });
 
-    return { accessToken, refreshToken };
+    return { accessToken, refreshToken: newRefreshToken };
   }
 
   async logout(payload: ITokenPayload) {
@@ -96,14 +97,15 @@ export class AuthService {
     return { success: true };
   }
 
+  async getMe(userId: number) {
+    return this.userService.findOne(userId);
+  }
+
   private async createSession(user: User) {
-    const session = await this.sessionRepo.save({
-      user,
-      refreshToken: null,
-    });
+    const sessionId = randomUUID();
 
     const payload: ITokenPayload = {
-      sessionId: session.id,
+      sessionId,
       userId: user.id,
     };
 
@@ -111,7 +113,9 @@ export class AuthService {
     const refreshToken = this.jwtService.signRefreshToken(payload);
     const hashedRefreshToken = this.jwtService.hashRefreshToken(refreshToken);
 
-    await this.sessionRepo.update(session.id, {
+    await this.sessionRepo.save({
+      id: sessionId,
+      user,
       refreshToken: hashedRefreshToken,
     });
 
