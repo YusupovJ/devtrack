@@ -1,4 +1,13 @@
-import { Column, CreateDateColumn, Entity, Index, ManyToOne, PrimaryColumn, UpdateDateColumn } from "typeorm";
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  ManyToOne,
+  PrimaryColumn,
+  type Relation,
+  UpdateDateColumn,
+} from "typeorm";
 import { User } from "../../user/entities/user.entity.js";
 
 @Entity()
@@ -9,9 +18,9 @@ export class Session {
   @Column("varchar")
   refreshToken: string;
 
-  @ManyToOne(() => User, { onDelete: "CASCADE" })
+  @ManyToOne(() => User, (user) => user.sessions, { onDelete: "CASCADE" })
   @Index()
-  user: User;
+  user: Relation<User>;
 
   @CreateDateColumn()
   createdAt: Date;
