@@ -18,6 +18,7 @@ export class TypeormExceptionFilter implements ExceptionFilter {
     }
 
     // TODO: Add log for failed database query (also for condition above)
+    console.log(exception);
 
     return response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
       statusCode: HttpStatus.INTERNAL_SERVER_ERROR,

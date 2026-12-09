@@ -9,6 +9,7 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
   type Relation,
+  Unique,
   UpdateDateColumn,
 } from "typeorm";
 import { Workspace } from "../../workspace/entities/workspace.entity.js";
@@ -19,6 +20,7 @@ import { Comment } from "../../comment/entities/comment.entity.js";
 import { Attachment } from "../../attachment/entities/attachment.entity.js";
 
 @Entity()
+@Unique(["userId", "workspaceId"])
 export class Member {
   @PrimaryGeneratedColumn()
   id: number;

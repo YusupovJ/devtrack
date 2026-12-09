@@ -8,3 +8,15 @@ export interface ITokenPayload {
 export interface AuthRequest extends Request {
   payload: ITokenPayload;
 }
+
+export interface IPaginate<T> {
+  data: T[];
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrev: boolean;
+  };
+}
