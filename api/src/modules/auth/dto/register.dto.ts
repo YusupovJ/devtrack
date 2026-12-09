@@ -1,7 +1,7 @@
 import { IsEmail, IsString, Matches, MaxLength, MinLength } from "class-validator";
-import { DIGIT_OR_SYMBOL_REGEX, UPPER_AND_LOWER_REGEX } from "../../../common/constants/index.js";
 import { ApiProperty } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
+import { DIGIT_OR_SYMBOL_REGEX, UPPER_AND_LOWER_REGEX } from "../../../config/constants.js";
 
 export class RegisterDto {
   @IsString()

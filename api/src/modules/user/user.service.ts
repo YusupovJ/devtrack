@@ -4,7 +4,7 @@ import { UpdateUserDto } from "./dto/update-user.dto.js";
 import { Repository } from "typeorm";
 import { User } from "./entities/user.entity.js";
 import { hash, genSalt } from "bcrypt";
-import { SALT_ROUNDS } from "../../common/constants/index.js";
+import { SALT_ROUNDS } from "../../config/constants.js";
 import { InjectRepository } from "@nestjs/typeorm";
 
 @Injectable()

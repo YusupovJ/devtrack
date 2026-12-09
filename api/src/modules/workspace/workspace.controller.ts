@@ -11,17 +11,20 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { Workspace } from "./entities/workspace.entity.js";
+import { AuthRequired } from "../../common/decorators/auth-required.decorator.js";
+import { AuthPayload } from "../../common/decorators/auth-payload.decorator.js";
 
 @Controller("workspace")
 @ApiTags("Workspaces")
 export class WorkspaceController {
   constructor(private readonly workspaceService: WorkspaceService) {}
 
+  @Post()
   @ApiOperation({ summary: "Create workspace" })
   @ApiCreatedResponse({ description: "Returns created workspace", type: Workspace })
-  @Post()
-  create(@Body() createWorkspaceDto: CreateWorkspaceDto) {
-    return this.workspaceService.create(createWorkspaceDto);
+  @AuthRequired()
+  create(@Body() createWorkspaceDto: CreateWorkspaceDto, @AuthPayload("userId") userId: number) {
+    return this.workspaceService.create(createWorkspaceDto, userId);
   }
 
   @ApiOperation({ summary: "Find all workspaces" })

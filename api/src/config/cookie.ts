@@ -1,7 +1,7 @@
 import { type CookieOptions } from "express";
-import { REFRESH_EXPIRES_IN_SECONDS } from "../common/constants/index.js";
 import "dotenv/config";
 import { ConfigService } from "@nestjs/config";
+import { REFRESH_EXPIRES_IN_SECONDS } from "./constants.js";
 
 export const getRefreshCookiesOptions = (configService: ConfigService): CookieOptions => {
   const isDev = configService.get<string>("nodeEnv") === "dev";

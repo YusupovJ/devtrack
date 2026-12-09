@@ -2,8 +2,8 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { LessThan, Repository } from "typeorm";
 import { Session } from "./entities/session.entity.js";
-import { REFRESH_EXPIRES_IN_SECONDS } from "../../common/constants/index.js";
 import { Cron, CronExpression } from "@nestjs/schedule";
+import { REFRESH_EXPIRES_IN_SECONDS } from "../../config/constants.js";
 
 @Injectable()
 export class SessionCleanupService {
