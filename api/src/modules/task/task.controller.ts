@@ -10,7 +10,7 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { Task } from "./entities/task.entity.js";
+import { TaskResponseDto } from "./dto/task-response.dto.js";
 
 @Controller("task")
 @ApiTags("Tasks")
@@ -18,21 +18,21 @@ export class TaskController {
   constructor(private readonly taskService: TaskService) {}
 
   @ApiOperation({ summary: "Create task" })
-  @ApiCreatedResponse({ description: "Returns created task", type: Task })
+  @ApiCreatedResponse({ description: "Returns created task", type: TaskResponseDto })
   @Post()
   create(@Body() createTaskDto: CreateTaskDto) {
     return this.taskService.create(createTaskDto);
   }
 
   @ApiOperation({ summary: "Find all tasks" })
-  @ApiOkResponse({ description: "Returns list of tasks", type: [Task] })
+  @ApiOkResponse({ description: "Returns list of tasks", type: [TaskResponseDto] })
   @Get()
   findAll() {
     return this.taskService.findAll();
   }
 
   @ApiOperation({ summary: "Find task by id" })
-  @ApiOkResponse({ description: "Returns found task", type: Task })
+  @ApiOkResponse({ description: "Returns found task", type: TaskResponseDto })
   @ApiNotFoundResponse({ description: "Task not found" })
   @ApiParam({ name: "id", description: "ID of the task" })
   @Get(":id")
@@ -41,7 +41,7 @@ export class TaskController {
   }
 
   @ApiOperation({ summary: "Update task by id" })
-  @ApiOkResponse({ description: "Returns updated task", type: Task })
+  @ApiOkResponse({ description: "Returns updated task", type: TaskResponseDto })
   @ApiNotFoundResponse({ description: "Task not found" })
   @ApiParam({ name: "id", description: "ID of the task" })
   @Patch(":id")
@@ -50,7 +50,7 @@ export class TaskController {
   }
 
   @ApiOperation({ summary: "Remove task by id" })
-  @ApiOkResponse({ description: "Returns removed task", type: Task })
+  @ApiOkResponse({ description: "Returns removed task", type: TaskResponseDto })
   @ApiNotFoundResponse({ description: "Task not found" })
   @ApiParam({ name: "id", description: "ID of the task" })
   @Delete(":id")

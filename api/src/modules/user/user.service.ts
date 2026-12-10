@@ -66,9 +66,7 @@ export class UserService {
       throw new NotFoundException("User not found");
     }
 
-    const removedUser = await this.userRepo.softRemove(user);
-
-    return removedUser;
+    await this.userRepo.softDelete({ id });
   }
 
   private async hashPassword(password: string) {

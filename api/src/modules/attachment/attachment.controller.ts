@@ -10,7 +10,7 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { Attachment } from "./entities/attachment.entity.js";
+import { AttachmentResponseDto } from "./dto/attachment-response.dto.js";
 
 @Controller("attachment")
 @ApiTags("Attachments")
@@ -18,21 +18,21 @@ export class AttachmentController {
   constructor(private readonly attachmentService: AttachmentService) {}
 
   @ApiOperation({ summary: "Create attachment" })
-  @ApiCreatedResponse({ description: "Returns created attachment", type: Attachment })
+  @ApiCreatedResponse({ description: "Returns created attachment", type: AttachmentResponseDto })
   @Post()
   create(@Body() createAttachmentDto: CreateAttachmentDto) {
     return this.attachmentService.create(createAttachmentDto);
   }
 
   @ApiOperation({ summary: "Find all attachments" })
-  @ApiOkResponse({ description: "Returns list of attachments", type: [Attachment] })
+  @ApiOkResponse({ description: "Returns list of attachments", type: [AttachmentResponseDto] })
   @Get()
   findAll() {
     return this.attachmentService.findAll();
   }
 
   @ApiOperation({ summary: "Find attachment by id" })
-  @ApiOkResponse({ description: "Returns found attachment", type: Attachment })
+  @ApiOkResponse({ description: "Returns found attachment", type: AttachmentResponseDto })
   @ApiNotFoundResponse({ description: "Attachment not found" })
   @ApiParam({ name: "id", description: "ID of the attachment" })
   @Get(":id")
@@ -41,7 +41,7 @@ export class AttachmentController {
   }
 
   @ApiOperation({ summary: "Update attachment by id" })
-  @ApiOkResponse({ description: "Returns updated attachment", type: Attachment })
+  @ApiOkResponse({ description: "Returns updated attachment", type: AttachmentResponseDto })
   @ApiNotFoundResponse({ description: "Attachment not found" })
   @ApiParam({ name: "id", description: "ID of the attachment" })
   @Patch(":id")
@@ -50,7 +50,7 @@ export class AttachmentController {
   }
 
   @ApiOperation({ summary: "Remove attachment by id" })
-  @ApiOkResponse({ description: "Returns removed attachment", type: Attachment })
+  @ApiOkResponse({ description: "Returns removed attachment", type: AttachmentResponseDto })
   @ApiNotFoundResponse({ description: "Attachment not found" })
   @ApiParam({ name: "id", description: "ID of the attachment" })
   @Delete(":id")

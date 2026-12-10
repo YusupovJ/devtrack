@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Injectable, UnauthorizedException } from "@nestjs/common";
 import { LoginDto } from "./dto/login.dto.js";
 import { UserService } from "../user/user.service.js";
 import { JWTService } from "../../common/services/jwt.service.js";
@@ -43,7 +43,7 @@ export class AuthService {
     const payload = this.jwtService.verifyRefreshToken(refreshToken);
 
     if (!payload) {
-      throw new BadRequestException("Refresh token invalid");
+      throw new UnauthorizedException("Refresh token is invalid or expired");
     }
 
     const session = await this.sessionRepo.findOne({
@@ -58,14 +58,14 @@ export class AuthService {
     });
 
     if (!session?.refreshToken) {
-      throw new NotFoundException("Session not found");
+      throw new UnauthorizedException("Session not found");
     }
 
     const compareRefreshTokens = this.jwtService.compareRefreshToken(refreshToken, session.refreshToken);
 
     if (!compareRefreshTokens) {
       await this.sessionRepo.delete(session.id);
-      throw new BadRequestException("Wrong refresh token");
+      throw new UnauthorizedException("Refresh token has already been used");
     }
 
     const accessToken = this.jwtService.signAccessToken(payload);
@@ -81,24 +81,17 @@ export class AuthService {
   }
 
   async logout(payload: ITokenPayload) {
-    const session = await this.sessionRepo.findOne({
-      where: {
-        id: payload.sessionId,
-        user: { id: payload.userId },
-      },
-    });
-
-    if (!session) {
-      throw new NotFoundException("Session not found");
-    }
-
-    await this.sessionRepo.delete(session.id);
-
-    return { success: true };
+    await this.sessionRepo.delete({ id: payload.sessionId });
   }
 
   async getMe(userId: number) {
-    return this.userService.findOne(userId);
+    const user = await this.userRepo.findOne({ where: { id: userId } });
+
+    if (!user) {
+      throw new UnauthorizedException("User not found");
+    }
+
+    return user;
   }
 
   private async createSession(user: User) {
@@ -111,6 +104,7 @@ export class AuthService {
 
     const accessToken = this.jwtService.signAccessToken(payload);
     const refreshToken = this.jwtService.signRefreshToken(payload);
+
     const hashedRefreshToken = this.jwtService.hashRefreshToken(refreshToken);
 
     await this.sessionRepo.save({

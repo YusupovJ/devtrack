@@ -10,7 +10,7 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { Project } from "./entities/project.entity.js";
+import { ProjectResponseDto } from "./dto/project-response.dto.js";
 
 @Controller("project")
 @ApiTags("Projects")
@@ -18,21 +18,21 @@ export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
 
   @ApiOperation({ summary: "Create project" })
-  @ApiCreatedResponse({ description: "Returns created project", type: Project })
+  @ApiCreatedResponse({ description: "Returns created project", type: ProjectResponseDto })
   @Post()
   create(@Body() createProjectDto: CreateProjectDto) {
     return this.projectService.create(createProjectDto);
   }
 
   @ApiOperation({ summary: "Find all projects" })
-  @ApiOkResponse({ description: "Returns list of projects", type: [Project] })
+  @ApiOkResponse({ description: "Returns list of projects", type: [ProjectResponseDto] })
   @Get()
   findAll() {
     return this.projectService.findAll();
   }
 
   @ApiOperation({ summary: "Find project by id" })
-  @ApiOkResponse({ description: "Returns found project", type: Project })
+  @ApiOkResponse({ description: "Returns found project", type: ProjectResponseDto })
   @ApiNotFoundResponse({ description: "Project not found" })
   @ApiParam({ name: "id", description: "ID of the project" })
   @Get(":id")
@@ -41,7 +41,7 @@ export class ProjectController {
   }
 
   @ApiOperation({ summary: "Update project by id" })
-  @ApiOkResponse({ description: "Returns updated project", type: Project })
+  @ApiOkResponse({ description: "Returns updated project", type: ProjectResponseDto })
   @ApiNotFoundResponse({ description: "Project not found" })
   @ApiParam({ name: "id", description: "ID of the project" })
   @Patch(":id")
@@ -50,7 +50,7 @@ export class ProjectController {
   }
 
   @ApiOperation({ summary: "Remove project by id" })
-  @ApiOkResponse({ description: "Returns removed project", type: Project })
+  @ApiOkResponse({ description: "Returns removed project", type: ProjectResponseDto })
   @ApiNotFoundResponse({ description: "Project not found" })
   @ApiParam({ name: "id", description: "ID of the project" })
   @Delete(":id")

@@ -10,7 +10,7 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { Status } from "./entities/status.entity.js";
+import { StatusResponseDto } from "./dto/status-response.dto.js";
 
 @Controller("status")
 @ApiTags("Statuses")
@@ -18,21 +18,21 @@ export class StatusController {
   constructor(private readonly statusService: StatusService) {}
 
   @ApiOperation({ summary: "Create status" })
-  @ApiCreatedResponse({ description: "Returns created status", type: Status })
+  @ApiCreatedResponse({ description: "Returns created status", type: StatusResponseDto })
   @Post()
   create(@Body() createStatusDto: CreateStatusDto) {
     return this.statusService.create(createStatusDto);
   }
 
   @ApiOperation({ summary: "Find all statuses" })
-  @ApiOkResponse({ description: "Returns list of statuses", type: [Status] })
+  @ApiOkResponse({ description: "Returns list of statuses", type: [StatusResponseDto] })
   @Get()
   findAll() {
     return this.statusService.findAll();
   }
 
   @ApiOperation({ summary: "Find status by id" })
-  @ApiOkResponse({ description: "Returns found status", type: Status })
+  @ApiOkResponse({ description: "Returns found status", type: StatusResponseDto })
   @ApiNotFoundResponse({ description: "Status not found" })
   @ApiParam({ name: "id", description: "ID of the status" })
   @Get(":id")
@@ -41,7 +41,7 @@ export class StatusController {
   }
 
   @ApiOperation({ summary: "Update status by id" })
-  @ApiOkResponse({ description: "Returns updated status", type: Status })
+  @ApiOkResponse({ description: "Returns updated status", type: StatusResponseDto })
   @ApiNotFoundResponse({ description: "Status not found" })
   @ApiParam({ name: "id", description: "ID of the status" })
   @Patch(":id")
@@ -50,7 +50,7 @@ export class StatusController {
   }
 
   @ApiOperation({ summary: "Remove status by id" })
-  @ApiOkResponse({ description: "Returns removed status", type: Status })
+  @ApiOkResponse({ description: "Returns removed status", type: StatusResponseDto })
   @ApiNotFoundResponse({ description: "Status not found" })
   @ApiParam({ name: "id", description: "ID of the status" })
   @Delete(":id")

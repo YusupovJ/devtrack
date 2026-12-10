@@ -1,18 +1,32 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, ParseIntPipe } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  ParseIntPipe,
+  HttpCode,
+  HttpStatus,
+} from "@nestjs/common";
 import { UserService } from "./user.service.js";
 import { CreateUserDto } from "./dto/create-user.dto.js";
 import { UpdateUserDto } from "./dto/update-user.dto.js";
 import {
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { User } from "./entities/user.entity.js";
+import { UserResponseDto } from "./dto/user-response.dto.js";
 
+// TODO(before deploy): all routes are public (no @AuthRequired) — anyone can list/update/delete any user.
+// Decide what to keep (e.g. /user/me with userId from token) and close the rest before deploying.
 @Controller("user")
 @ApiTags("Users")
 export class UserController {
@@ -20,7 +34,7 @@ export class UserController {
 
   @Post()
   @ApiOperation({ summary: "Create user" })
-  @ApiCreatedResponse({ description: "Returns created user", type: User })
+  @ApiCreatedResponse({ description: "Returns created user", type: UserResponseDto })
   @ApiConflictResponse({ description: "User already exists" })
   create(@Body() createUserDto: CreateUserDto) {
     return this.userService.create(createUserDto);
@@ -28,14 +42,14 @@ export class UserController {
 
   @Get()
   @ApiOperation({ summary: "Find all users" })
-  @ApiOkResponse({ description: "Returns list of users", type: [User] })
+  @ApiOkResponse({ description: "Returns list of users", type: [UserResponseDto] })
   findAll() {
     return this.userService.findAll();
   }
 
   @Get(":id")
   @ApiOperation({ summary: "Find user by id" })
-  @ApiOkResponse({ description: "Returns found user", type: User })
+  @ApiOkResponse({ description: "Returns found user", type: UserResponseDto })
   @ApiNotFoundResponse({ description: "User not found" })
   @ApiParam({ name: "id", description: "ID of the user" })
   findOne(@Param("id", ParseIntPipe) id: number) {
@@ -44,7 +58,7 @@ export class UserController {
 
   @Patch(":id")
   @ApiOperation({ summary: "Update user by id" })
-  @ApiOkResponse({ description: "Returns updated user", type: User })
+  @ApiOkResponse({ description: "Returns updated user", type: UserResponseDto })
   @ApiNotFoundResponse({ description: "User not found" })
   @ApiParam({ name: "id", description: "ID of the user" })
   update(@Param("id", ParseIntPipe) id: number, @Body() updateUserDto: UpdateUserDto) {
@@ -52,8 +66,9 @@ export class UserController {
   }
 
   @Delete(":id")
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: "Remove user by id" })
-  @ApiOkResponse({ description: "Returns removed user", type: User })
+  @ApiNoContentResponse({ description: "User removed" })
   @ApiNotFoundResponse({ description: "User not found" })
   @ApiParam({ name: "id", description: "ID of the user" })
   remove(@Param("id", ParseIntPipe) id: number) {

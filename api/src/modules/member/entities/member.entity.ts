@@ -4,6 +4,7 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   OneToMany,
@@ -14,7 +15,7 @@ import {
 } from "typeorm";
 import { Workspace } from "../../workspace/entities/workspace.entity.js";
 import { User } from "../../user/entities/user.entity.js";
-import { MemberRole } from "./member-role.enum.js";
+import { MemberRoleEnum } from "./member-role.enum.js";
 import { Task } from "../../task/entities/task.entity.js";
 import { Comment } from "../../comment/entities/comment.entity.js";
 import { Attachment } from "../../attachment/entities/attachment.entity.js";
@@ -25,8 +26,8 @@ export class Member {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ type: "enum", enum: MemberRole, default: MemberRole.GUEST })
-  role: MemberRole;
+  @Column({ type: "enum", enum: MemberRoleEnum, default: MemberRoleEnum.GUEST })
+  role: MemberRoleEnum;
 
   @Column()
   workspaceId: number;
@@ -39,6 +40,7 @@ export class Member {
   workspace: Relation<Workspace>;
 
   @Column()
+  @Index()
   userId: number;
 
   @ManyToOne(() => User, (user) => user.memberships, {

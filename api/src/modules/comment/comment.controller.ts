@@ -10,7 +10,7 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { Comment } from "./entities/comment.entity.js";
+import { CommentResponseDto } from "./dto/comment-response.dto.js";
 
 @Controller("comment")
 @ApiTags("Comments")
@@ -18,21 +18,21 @@ export class CommentController {
   constructor(private readonly commentService: CommentService) {}
 
   @ApiOperation({ summary: "Create comment" })
-  @ApiCreatedResponse({ description: "Returns created comment", type: Comment })
+  @ApiCreatedResponse({ description: "Returns created comment", type: CommentResponseDto })
   @Post()
   create(@Body() createCommentDto: CreateCommentDto) {
     return this.commentService.create(createCommentDto);
   }
 
   @ApiOperation({ summary: "Find all comments" })
-  @ApiOkResponse({ description: "Returns list of comments", type: [Comment] })
+  @ApiOkResponse({ description: "Returns list of comments", type: [CommentResponseDto] })
   @Get()
   findAll() {
     return this.commentService.findAll();
   }
 
   @ApiOperation({ summary: "Find comment by id" })
-  @ApiOkResponse({ description: "Returns found comment", type: Comment })
+  @ApiOkResponse({ description: "Returns found comment", type: CommentResponseDto })
   @ApiNotFoundResponse({ description: "Comment not found" })
   @ApiParam({ name: "id", description: "ID of the comment" })
   @Get(":id")
@@ -41,7 +41,7 @@ export class CommentController {
   }
 
   @ApiOperation({ summary: "Update comment by id" })
-  @ApiOkResponse({ description: "Returns updated comment", type: Comment })
+  @ApiOkResponse({ description: "Returns updated comment", type: CommentResponseDto })
   @ApiNotFoundResponse({ description: "Comment not found" })
   @ApiParam({ name: "id", description: "ID of the comment" })
   @Patch(":id")
@@ -50,7 +50,7 @@ export class CommentController {
   }
 
   @ApiOperation({ summary: "Remove comment by id" })
-  @ApiOkResponse({ description: "Returns removed comment", type: Comment })
+  @ApiOkResponse({ description: "Returns removed comment", type: CommentResponseDto })
   @ApiNotFoundResponse({ description: "Comment not found" })
   @ApiParam({ name: "id", description: "ID of the comment" })
   @Delete(":id")

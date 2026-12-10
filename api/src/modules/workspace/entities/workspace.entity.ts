@@ -1,4 +1,5 @@
 import { ApiHideProperty } from "@nestjs/swagger";
+import { Exclude } from "class-transformer";
 import {
   Column,
   CreateDateColumn,
@@ -50,5 +51,6 @@ export class Workspace {
 
   @DeleteDateColumn({ select: false })
   @ApiHideProperty()
+  @Exclude()
   deletedAt: Date;
 }
