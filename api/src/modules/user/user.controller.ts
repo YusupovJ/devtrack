@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   HttpCode,
   HttpStatus,
+  Query,
 } from "@nestjs/common";
 import { UserService } from "./user.service.js";
 import { CreateUserDto } from "./dto/create-user.dto.js";
@@ -24,6 +25,7 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { UserResponseDto } from "./dto/user-response.dto.js";
+import { PaginationDto } from "../../common/dto/pagination.dto.js";
 
 // TODO(before deploy): all routes are public (no @AuthRequired) — anyone can list/update/delete any user.
 // Decide what to keep (e.g. /user/me with userId from token) and close the rest before deploying.
@@ -43,8 +45,8 @@ export class UserController {
   @Get()
   @ApiOperation({ summary: "Find all users" })
   @ApiOkResponse({ description: "Returns list of users", type: [UserResponseDto] })
-  findAll() {
-    return this.userService.findAll();
+  findAll(@Query() query: PaginationDto) {
+    return this.userService.findAll(query);
   }
 
   @Get(":id")

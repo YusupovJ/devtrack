@@ -1,6 +1,6 @@
 import { Test, TestingModule } from "@nestjs/testing";
-import { WorkspaceController } from "./workspace.controller.js";
-import { WorkspaceService } from "./workspace.service.js";
+import { WorkspaceController } from "../workspace.controller.js";
+import { WorkspaceService } from "../workspace.service.js";
 
 describe("WorkspaceController", () => {
   let controller: WorkspaceController;

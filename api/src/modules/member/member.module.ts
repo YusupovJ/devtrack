@@ -8,5 +8,6 @@ import { Member } from "./entities/member.entity.js";
   imports: [TypeOrmModule.forFeature([Member])],
   controllers: [MemberController],
   providers: [MemberService],
+  exports: [TypeOrmModule],
 })
 export class MemberModule {}

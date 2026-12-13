@@ -4,6 +4,7 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   OneToMany,
@@ -17,6 +18,7 @@ import { Tag } from "../../tag/entities/tag.entity.js";
 import { Task } from "../../task/entities/task.entity.js";
 
 @Entity()
+@Index(["workspaceId", "createdAt"])
 export class Project {
   @PrimaryGeneratedColumn()
   id: number;

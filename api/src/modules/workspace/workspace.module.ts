@@ -3,10 +3,10 @@ import { WorkspaceService } from "./workspace.service.js";
 import { WorkspaceController } from "./workspace.controller.js";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { Workspace } from "./entities/workspace.entity.js";
-import { Member } from "../member/entities/member.entity.js";
+import { MemberModule } from "../member/member.module.js";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Workspace, Member])],
+  imports: [TypeOrmModule.forFeature([Workspace]), MemberModule],
   controllers: [WorkspaceController],
   providers: [WorkspaceService],
 })

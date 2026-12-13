@@ -6,6 +6,8 @@ import { User } from "./entities/user.entity.js";
 import { hash, genSalt } from "bcrypt";
 import { SALT_ROUNDS } from "../../config/constants.js";
 import { InjectRepository } from "@nestjs/typeorm";
+import { PaginationDto } from "../../common/dto/pagination.dto.js";
+import { paginate } from "../../common/helpers/paginate.js";
 
 @Injectable()
 export class UserService {
@@ -30,9 +32,10 @@ export class UserService {
     return await this.userRepo.save(newUser);
   }
 
-  async findAll() {
-    // TEMP: Until pagination util isn't be added
-    return await this.userRepo.find({ take: 15 });
+  async findAll(query: PaginationDto) {
+    return paginate(this.userRepo, query, {
+      order: { createdAt: "DESC", id: "DESC" },
+    });
   }
 
   async findOne(id: number) {

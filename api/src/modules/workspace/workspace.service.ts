@@ -1,26 +1,20 @@
-import {
-  ConflictException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-  UnauthorizedException,
-} from "@nestjs/common";
+import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
 import { CreateWorkspaceDto } from "./dto/create-workspace.dto.js";
 import { UpdateWorkspaceDto } from "./dto/update-workspace.dto.js";
 import { InjectRepository } from "@nestjs/typeorm";
 import { User } from "../user/entities/user.entity.js";
-import { DataSource, FindOptionsWhere, Repository } from "typeorm";
+import { DataSource, Repository } from "typeorm";
 import { Member } from "../member/entities/member.entity.js";
 import { MemberRoleEnum } from "../member/entities/member-role.enum.js";
 import { Workspace } from "./entities/workspace.entity.js";
 import { PaginationDto } from "../../common/dto/pagination.dto.js";
 import { paginate } from "../../common/helpers/paginate.js";
+import { parseIdOrSlug } from "../../common/helpers/parse-id-or-slug.js";
 
 @Injectable()
 export class WorkspaceService {
   constructor(
     @InjectRepository(Workspace) private workspaceRepo: Repository<Workspace>,
-    @InjectRepository(Member) private memberRepo: Repository<Member>,
     private dataSource: DataSource,
   ) {}
 
@@ -70,15 +64,9 @@ export class WorkspaceService {
     });
   }
 
-  async findOne(idOrSlug: string, userId: number) {
-    const where: FindOptionsWhere<Workspace> = /^\d+$/.test(idOrSlug) ? { id: Number(idOrSlug) } : { slug: idOrSlug };
-
-    const workspace = await this.workspaceRepo.findOne({
-      where: {
-        ...where,
-        members: { userId },
-      },
-    });
+  async findOne(idOrSlug: string) {
+    const filterWorkspace = parseIdOrSlug(idOrSlug);
+    const workspace = await this.workspaceRepo.findOne({ where: filterWorkspace });
 
     if (!workspace) {
       throw new NotFoundException("Workspace not found");
@@ -87,13 +75,7 @@ export class WorkspaceService {
     return workspace;
   }
 
-  async update(id: number, userId: number, updateWorkspaceDto: UpdateWorkspaceDto) {
-    const member = await this.getMemberOrFail(id, userId);
-
-    if (![MemberRoleEnum.OWNER, MemberRoleEnum.ADMIN].includes(member.role)) {
-      throw new ForbiddenException("Only owner or admin can update workspace");
-    }
-
+  async update(id: number, updateWorkspaceDto: UpdateWorkspaceDto) {
     const workspace = await this.workspaceRepo.findOne({
       where: { id },
     });
@@ -118,28 +100,7 @@ export class WorkspaceService {
     return await this.workspaceRepo.save(workspace);
   }
 
-  async remove(id: number, userId: number) {
-    const member = await this.getMemberOrFail(id, userId);
-
-    if (member.role !== MemberRoleEnum.OWNER) {
-      throw new ForbiddenException("Only owner can remove workspace");
-    }
-
+  async remove(id: number) {
     await this.workspaceRepo.softDelete({ id });
-  }
-
-  private async getMemberOrFail(workspaceId: number, userId: number) {
-    const member = await this.memberRepo.findOne({
-      where: {
-        userId,
-        workspace: { id: workspaceId },
-      },
-    });
-
-    if (!member) {
-      throw new NotFoundException("Workspace not found");
-    }
-
-    return member;
   }
 }

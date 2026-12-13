@@ -7,3 +7,6 @@ export const SLUG_REGEX = /^(?!\d+$)[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const REFRESH_EXPIRES_IN_SECONDS = 15 * 24 * 60 * 60;
 export const ACCESS_EXPIRES_IN_SECONDS = 15 * 60;
+
+// Max value in PostgreSQL for integer type (int32)
+export const INT4_MAX = 2_147_483_647;

@@ -10,7 +10,7 @@ export class CreateUserDto {
   fullName: string;
 
   @IsEmail()
-  @Transform(({ value }) => String(value).trim().toLowerCase())
+  @Transform(({ value }) => (typeof value === "string" ? value.trim().toLowerCase() : value))
   email: string;
 
   @IsString()

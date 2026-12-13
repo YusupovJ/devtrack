@@ -1,6 +1,6 @@
 import { Test, TestingModule } from "@nestjs/testing";
-import { MemberController } from "./member.controller.js";
-import { MemberService } from "./member.service.js";
+import { MemberController } from "../member.controller.js";
+import { MemberService } from "../member.service.js";
 
 describe("MemberController", () => {
   let controller: MemberController;
