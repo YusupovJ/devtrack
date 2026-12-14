@@ -28,10 +28,10 @@ import { PaginationDto } from "../../common/dto/pagination.dto.js";
 import { CheckMembership } from "../member/decorators/check-membership.decorator.js";
 import { MemberRoleEnum } from "../member/entities/member-role.enum.js";
 import { ApiPaginatedResponse } from "../../common/decorators/api-paginated-response.decorator.js";
+import { CurrentMember } from "../member/decorators/current-member.decorator.js";
 
-@Controller("workspace/:workspaceId/project")
+@Controller("project")
 @ApiTags("Projects")
-@ApiParam({ name: "workspaceId", description: "ID of the workspace" })
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
 
@@ -39,24 +39,25 @@ export class ProjectController {
   @ApiCreatedResponse({ description: "Returns created project", type: ProjectResponseDto })
   @Post()
   @CheckMembership([MemberRoleEnum.ADMIN, MemberRoleEnum.OWNER])
-  create(@Body() createProjectDto: CreateProjectDto, @Param("workspaceId", ParseIntPipe) workspaceId: number) {
-    return this.projectService.create(createProjectDto, workspaceId);
+  create(@Body() createProjectDto: CreateProjectDto, @CurrentMember("workspaceId") workspaceId: number) {
+    return this.projectService.create(workspaceId, createProjectDto);
   }
 
   @ApiOperation({ summary: "Find all projects" })
   @ApiPaginatedResponse(ProjectResponseDto, "Returns list of projects")
   @Get()
   @CheckMembership()
-  findAll(@Param("workspaceId", ParseIntPipe) workspaceId: number, @Query() query: PaginationDto) {
-    return this.projectService.findAll(query, workspaceId);
+  findAll(@CurrentMember("workspaceId") workspaceId: number, @Query() query: PaginationDto) {
+    return this.projectService.findAll(workspaceId, query);
   }
 
   @ApiOperation({ summary: "Find project by id" })
   @ApiOkResponse({ description: "Returns found project", type: ProjectResponseDto })
   @ApiNotFoundResponse({ description: "Project not found" })
   @Get(":id")
+  @ApiParam({ name: "id", description: "ID of the project" })
   @CheckMembership()
-  findOne(@Param("id", ParseIntPipe) id: number, @Param("workspaceId", ParseIntPipe) workspaceId: number) {
+  findOne(@Param("id", ParseIntPipe) id: number, @CurrentMember("workspaceId") workspaceId: number) {
     return this.projectService.findOne(id, workspaceId);
   }
 
@@ -64,10 +65,11 @@ export class ProjectController {
   @ApiOkResponse({ description: "Returns updated project", type: ProjectResponseDto })
   @ApiNotFoundResponse({ description: "Project not found" })
   @Patch(":id")
+  @ApiParam({ name: "id", description: "ID of the project" })
   @CheckMembership([MemberRoleEnum.ADMIN, MemberRoleEnum.OWNER])
   update(
     @Param("id", ParseIntPipe) id: number,
-    @Param("workspaceId", ParseIntPipe) workspaceId: number,
+    @CurrentMember("workspaceId") workspaceId: number,
     @Body() updateProjectDto: UpdateProjectDto,
   ) {
     return this.projectService.update(id, workspaceId, updateProjectDto);
@@ -75,10 +77,12 @@ export class ProjectController {
 
   @ApiOperation({ summary: "Remove project by id" })
   @ApiNoContentResponse({ description: "Removes project" })
+  @ApiNotFoundResponse({ description: "Project not found" })
   @Delete(":id")
+  @ApiParam({ name: "id", description: "ID of the project" })
   @HttpCode(HttpStatus.NO_CONTENT)
   @CheckMembership([MemberRoleEnum.ADMIN, MemberRoleEnum.OWNER])
-  remove(@Param("id", ParseIntPipe) id: number, @Param("workspaceId", ParseIntPipe) workspaceId: number) {
+  remove(@Param("id", ParseIntPipe) id: number, @CurrentMember("workspaceId") workspaceId: number) {
     return this.projectService.remove(id, workspaceId);
   }
 }

@@ -9,7 +9,6 @@ import { MemberRoleEnum } from "../member/entities/member-role.enum.js";
 import { Workspace } from "./entities/workspace.entity.js";
 import { PaginationDto } from "../../common/dto/pagination.dto.js";
 import { paginate } from "../../common/helpers/paginate.js";
-import { parseIdOrSlug } from "../../common/helpers/parse-id-or-slug.js";
 
 @Injectable()
 export class WorkspaceService {
@@ -18,7 +17,7 @@ export class WorkspaceService {
     private dataSource: DataSource,
   ) {}
 
-  async create(createWorkspaceDto: CreateWorkspaceDto, userId: number) {
+  async create(userId: number, createWorkspaceDto: CreateWorkspaceDto) {
     return this.dataSource.transaction(async (manager) => {
       const userExists = await manager.exists(User, {
         where: { id: userId },
@@ -55,7 +54,7 @@ export class WorkspaceService {
     });
   }
 
-  async findAll(query: PaginationDto, userId: number) {
+  async findAll(userId: number, query: PaginationDto) {
     return paginate<Workspace>(this.workspaceRepo, query, {
       where: {
         members: { userId },
@@ -64,9 +63,11 @@ export class WorkspaceService {
     });
   }
 
-  async findOne(idOrSlug: string) {
-    const filterWorkspace = parseIdOrSlug(idOrSlug);
-    const workspace = await this.workspaceRepo.findOne({ where: filterWorkspace });
+  // Access is checked by MembershipGuard (role in this exact workspace), so no ownerId filter here
+  async findOne(id: number) {
+    const workspace = await this.workspaceRepo.findOne({
+      where: { id },
+    });
 
     if (!workspace) {
       throw new NotFoundException("Workspace not found");
@@ -76,13 +77,7 @@ export class WorkspaceService {
   }
 
   async update(id: number, updateWorkspaceDto: UpdateWorkspaceDto) {
-    const workspace = await this.workspaceRepo.findOne({
-      where: { id },
-    });
-
-    if (!workspace) {
-      throw new NotFoundException("Workspace not found");
-    }
+    const workspace = await this.findOne(id);
 
     if (updateWorkspaceDto.slug && updateWorkspaceDto.slug !== workspace.slug) {
       const workspaceExists = await this.workspaceRepo.exists({

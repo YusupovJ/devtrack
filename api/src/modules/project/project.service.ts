@@ -11,7 +11,7 @@ import { paginate } from "../../common/helpers/paginate.js";
 export class ProjectService {
   constructor(@InjectRepository(Project) private projectRepo: Repository<Project>) {}
 
-  async create(createProjectDto: CreateProjectDto, workspaceId: number) {
+  async create(workspaceId: number, createProjectDto: CreateProjectDto) {
     const newProject = this.projectRepo.create({
       name: createProjectDto.name,
       workspaceId,
@@ -20,7 +20,7 @@ export class ProjectService {
     return await this.projectRepo.save(newProject);
   }
 
-  async findAll(query: PaginationDto, workspaceId: number) {
+  async findAll(workspaceId: number, query: PaginationDto) {
     return paginate(this.projectRepo, query, {
       where: { workspaceId },
       order: { createdAt: "DESC", id: "DESC" },
@@ -47,6 +47,11 @@ export class ProjectService {
   }
 
   async remove(id: number, workspaceId: number) {
-    await this.projectRepo.softDelete({ id, workspaceId });
+    // softDelete already adds "deletedAt IS NULL", so 0 affected rows = not found or already removed
+    const result = await this.projectRepo.softDelete({ id, workspaceId });
+
+    if (!result.affected) {
+      throw new NotFoundException("Project not found");
+    }
   }
 }

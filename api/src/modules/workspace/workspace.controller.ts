@@ -1,16 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  Query,
-  ParseIntPipe,
-  HttpCode,
-  HttpStatus,
-} from "@nestjs/common";
+import { Controller, Get, Post, Body, Patch, Delete, Query, HttpCode, HttpStatus } from "@nestjs/common";
 import { WorkspaceService } from "./workspace.service.js";
 import { CreateWorkspaceDto } from "./dto/create-workspace.dto.js";
 import { UpdateWorkspaceDto } from "./dto/update-workspace.dto.js";
@@ -31,23 +19,24 @@ import { ApiPaginatedResponse } from "../../common/decorators/api-paginated-resp
 import { PaginationDto } from "../../common/dto/pagination.dto.js";
 import { CheckMembership } from "../member/decorators/check-membership.decorator.js";
 import { MemberRoleEnum } from "../member/entities/member-role.enum.js";
+import { CurrentMember } from "../member/decorators/current-member.decorator.js";
 
 @Controller("workspace")
 @ApiTags("Workspaces")
 export class WorkspaceController {
   constructor(private readonly workspaceService: WorkspaceService) {}
 
-  @Post()
   @ApiOperation({ summary: "Create workspace" })
   @ApiCreatedResponse({ description: "Returns created workspace", type: WorkspaceResponseDto })
   @ApiBadRequestResponse({ description: "Validation failed" })
   @ApiConflictResponse({ description: "Workspace with this slug already exists" })
+  @Post()
   @AuthRequired()
   create(
     @Body() createWorkspaceDto: CreateWorkspaceDto,
     @AuthPayload("userId") userId: number,
   ): Promise<WorkspaceResponseDto> {
-    return this.workspaceService.create(createWorkspaceDto, userId);
+    return this.workspaceService.create(userId, createWorkspaceDto);
   }
 
   @ApiOperation({ summary: "Find all workspaces" })
@@ -55,37 +44,39 @@ export class WorkspaceController {
   @Get()
   @AuthRequired()
   findAll(@Query() query: PaginationDto, @AuthPayload("userId") userId: number) {
-    return this.workspaceService.findAll(query, userId);
+    return this.workspaceService.findAll(userId, query);
   }
 
-  @ApiOperation({ summary: "Find workspace by id or slug" })
-  @ApiOkResponse({ description: "Returns found workspace", type: WorkspaceResponseDto })
+  // "current" = workspace from x-workspace-slug header, resolved by MembershipGuard.
+  // Single source of the workspace for all routes: guard checks role in the same workspace the service works with
+  @ApiOperation({ summary: "Find current workspace" })
+  @ApiOkResponse({ description: "Returns current workspace", type: WorkspaceResponseDto })
   @ApiNotFoundResponse({ description: "Workspace not found" })
-  @Get(":idOrSlug")
-  @CheckMembership([], "idOrSlug", { description: "ID or slug of the workspace" })
-  findOne(@Param("idOrSlug") idOrSlug: string): Promise<WorkspaceResponseDto> {
-    return this.workspaceService.findOne(idOrSlug);
+  @Get("current")
+  @CheckMembership()
+  findCurrent(@CurrentMember("workspaceId") workspaceId: number): Promise<WorkspaceResponseDto> {
+    return this.workspaceService.findOne(workspaceId);
   }
 
-  @ApiOperation({ summary: "Update workspace by id" })
+  @ApiOperation({ summary: "Update current workspace" })
   @ApiOkResponse({ description: "Returns updated workspace", type: WorkspaceResponseDto })
   @ApiNotFoundResponse({ description: "Workspace not found" })
   @ApiConflictResponse({ description: "Workspace with this slug already exists" })
-  @Patch(":id")
-  @CheckMembership([MemberRoleEnum.OWNER], "id")
+  @Patch("current")
+  @CheckMembership([MemberRoleEnum.OWNER])
   update(
-    @Param("id", ParseIntPipe) id: number,
+    @CurrentMember("workspaceId") workspaceId: number,
     @Body() updateWorkspaceDto: UpdateWorkspaceDto,
   ): Promise<WorkspaceResponseDto> {
-    return this.workspaceService.update(id, updateWorkspaceDto);
+    return this.workspaceService.update(workspaceId, updateWorkspaceDto);
   }
 
-  @ApiOperation({ summary: "Remove workspace by id" })
+  @ApiOperation({ summary: "Remove current workspace" })
   @ApiNoContentResponse({ description: "Workspace removed" })
-  @Delete(":id")
+  @Delete("current")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @CheckMembership([MemberRoleEnum.OWNER], "id")
-  remove(@Param("id", ParseIntPipe) id: number): Promise<void> {
-    return this.workspaceService.remove(id);
+  @CheckMembership([MemberRoleEnum.OWNER])
+  remove(@CurrentMember("workspaceId") workspaceId: number): Promise<void> {
+    return this.workspaceService.remove(workspaceId);
   }
 }

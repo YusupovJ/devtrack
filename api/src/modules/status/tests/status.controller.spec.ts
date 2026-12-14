@@ -1,6 +1,6 @@
 import { Test, TestingModule } from "@nestjs/testing";
-import { StatusController } from "./status.controller.js";
-import { StatusService } from "./status.service.js";
+import { StatusController } from "../status.controller.js";
+import { StatusService } from "../status.service.js";
 
 describe("StatusController", () => {
   let controller: StatusController;

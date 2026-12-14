@@ -4,6 +4,7 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   OneToMany,
@@ -15,12 +16,16 @@ import { Project } from "../../project/entities/project.entity.js";
 import { Task } from "../../task/entities/task.entity.js";
 
 @Entity()
+@Index(["projectId", "name"], { unique: true, where: `"deletedAt" IS NULL` })
 export class Status {
   @PrimaryGeneratedColumn()
   id: number;
 
   @Column()
   name: string;
+
+  @Column({ default: false })
+  isDone: boolean;
 
   @Column()
   projectId: number;
