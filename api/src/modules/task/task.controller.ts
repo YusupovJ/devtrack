@@ -11,6 +11,9 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { TaskResponseDto } from "./dto/task-response.dto.js";
+import { CheckMembership } from "../member/decorators/check-membership.decorator.js";
+import { MemberRoleEnum } from "../member/entities/member-role.enum.js";
+import { CurrentMember } from "../member/decorators/current-member.decorator.js";
 
 @Controller("task")
 @ApiTags("Tasks")
@@ -20,8 +23,9 @@ export class TaskController {
   @ApiOperation({ summary: "Create task" })
   @ApiCreatedResponse({ description: "Returns created task", type: TaskResponseDto })
   @Post()
-  create(@Body() createTaskDto: CreateTaskDto) {
-    return this.taskService.create(createTaskDto);
+  @CheckMembership([MemberRoleEnum.OWNER, MemberRoleEnum.ADMIN, MemberRoleEnum.MEMBER])
+  create(@Body() createTaskDto: CreateTaskDto, @CurrentMember("id") assignedById: number) {
+    return this.taskService.create(createTaskDto, assignedById);
   }
 
   @ApiOperation({ summary: "Find all tasks" })

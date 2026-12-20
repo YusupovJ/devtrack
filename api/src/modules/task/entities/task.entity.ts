@@ -4,6 +4,7 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   OneToMany,
@@ -30,13 +31,16 @@ export class Task {
   @Column({ type: "text", nullable: true })
   description: string;
 
-  @Column({ nullable: true })
+  @Column({ type: "int", nullable: true })
   priority: number;
 
-  @Column({ nullable: true })
+  @Column({ type: "date", nullable: true })
   deadline: Date;
 
-  @Column({ nullable: true })
+  @Column({ type: "int", nullable: true })
+  position: number;
+
+  @Column({ type: "int", nullable: true })
   assignedId: number;
 
   @ManyToOne(() => Member, (member) => member.assignedTasks, {
