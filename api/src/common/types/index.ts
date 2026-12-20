@@ -20,3 +20,8 @@ export interface IPaginate<T> {
     hasPrev: boolean;
   };
 }
+
+export enum SortOrderEnum {
+  ASC = "ASC",
+  DESC = "DESC",
+}

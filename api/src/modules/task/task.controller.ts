@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from "@nestjs/common";
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from "@nestjs/common";
 import { TaskService } from "./task.service.js";
 import { CreateTaskDto } from "./dto/create-task.dto.js";
 import { UpdateTaskDto } from "./dto/update-task.dto.js";
@@ -14,6 +14,9 @@ import { TaskResponseDto } from "./dto/task-response.dto.js";
 import { CheckMembership } from "../member/decorators/check-membership.decorator.js";
 import { MemberRoleEnum } from "../member/entities/member-role.enum.js";
 import { CurrentMember } from "../member/decorators/current-member.decorator.js";
+import { type MemberRequestObject } from "../member/types/index.js";
+import { FindAllTasksDto } from "./dto/find-all-tasks.dto.js";
+import { ApiPaginatedResponse } from "../../common/decorators/api-paginated-response.decorator.js";
 
 @Controller("task")
 @ApiTags("Tasks")
@@ -22,17 +25,19 @@ export class TaskController {
 
   @ApiOperation({ summary: "Create task" })
   @ApiCreatedResponse({ description: "Returns created task", type: TaskResponseDto })
+  @ApiNotFoundResponse({ description: "Project, status, assignee not found" })
   @Post()
   @CheckMembership([MemberRoleEnum.OWNER, MemberRoleEnum.ADMIN, MemberRoleEnum.MEMBER])
-  create(@Body() createTaskDto: CreateTaskDto, @CurrentMember("id") assignedById: number) {
-    return this.taskService.create(createTaskDto, assignedById);
+  create(@Body() createTaskDto: CreateTaskDto, @CurrentMember() creator: MemberRequestObject) {
+    return this.taskService.create(createTaskDto, creator);
   }
 
   @ApiOperation({ summary: "Find all tasks" })
-  @ApiOkResponse({ description: "Returns list of tasks", type: [TaskResponseDto] })
+  @ApiPaginatedResponse(TaskResponseDto, "Returns list of tasks")
   @Get()
-  findAll() {
-    return this.taskService.findAll();
+  @CheckMembership()
+  findAll(@CurrentMember("workspaceId") workspaceId: number, @Query() query: FindAllTasksDto) {
+    return this.taskService.findAll(workspaceId, query);
   }
 
   @ApiOperation({ summary: "Find task by id" })

@@ -21,6 +21,7 @@ import { TaskDependency } from "./task-dependency.entity.js";
 import { TagTask } from "../../tag/entities/tag-task.entity.js";
 
 @Entity()
+@Index(["statusId", "position"], { unique: true, where: `"deletedAt" IS NULL` })
 export class Task {
   @PrimaryGeneratedColumn()
   id: number;

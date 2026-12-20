@@ -1,5 +1,6 @@
-import { IsDate, IsInt, IsNumber, IsOptional, IsString, Max, Min } from "class-validator";
+import { IsDate, IsInt, IsOptional, IsString, Max, Min } from "class-validator";
 import { INT4_MAX } from "../../../config/constants.js";
+import { Type } from "class-transformer";
 
 export class CreateTaskDto {
   @IsString()
@@ -15,9 +16,15 @@ export class CreateTaskDto {
   @Max(3)
   priority?: number;
 
+  @Type(() => Date)
   @IsDate()
   @IsOptional()
   deadline?: Date;
+
+  @IsInt()
+  @Min(1)
+  @Max(INT4_MAX)
+  position: number;
 
   @IsOptional()
   @IsInt()
