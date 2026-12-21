@@ -1,8 +1,9 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from "@nestjs/common";
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ParseIntPipe } from "@nestjs/common";
 import { TaskService } from "./task.service.js";
 import { CreateTaskDto } from "./dto/create-task.dto.js";
 import { UpdateTaskDto } from "./dto/update-task.dto.js";
 import {
+  ApiBadRequestResponse,
   ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -25,7 +26,7 @@ export class TaskController {
 
   @ApiOperation({ summary: "Create task" })
   @ApiCreatedResponse({ description: "Returns created task", type: TaskResponseDto })
-  @ApiNotFoundResponse({ description: "Project, status, assignee not found" })
+  @ApiNotFoundResponse({ description: "Project, status, assignee, parent task not found" })
   @Post()
   @CheckMembership([MemberRoleEnum.OWNER, MemberRoleEnum.ADMIN, MemberRoleEnum.MEMBER])
   create(@Body() createTaskDto: CreateTaskDto, @CurrentMember() creator: MemberRequestObject) {
@@ -45,25 +46,32 @@ export class TaskController {
   @ApiNotFoundResponse({ description: "Task not found" })
   @ApiParam({ name: "id", description: "ID of the task" })
   @Get(":id")
-  findOne(@Param("id") id: string) {
-    return this.taskService.findOne(+id);
+  @CheckMembership()
+  findOne(@Param("id", ParseIntPipe) id: number, @CurrentMember("workspaceId") workspaceId: number) {
+    return this.taskService.findOne(id, workspaceId);
   }
 
   @ApiOperation({ summary: "Update task by id" })
   @ApiOkResponse({ description: "Returns updated task", type: TaskResponseDto })
-  @ApiNotFoundResponse({ description: "Task not found" })
+  @ApiNotFoundResponse({ description: "Project, status, assignee, parent task not found" })
+  @ApiBadRequestResponse({ description: "Task cannot be its own parent" })
   @ApiParam({ name: "id", description: "ID of the task" })
   @Patch(":id")
-  update(@Param("id") id: string, @Body() updateTaskDto: UpdateTaskDto) {
-    return this.taskService.update(+id, updateTaskDto);
+  @CheckMembership([MemberRoleEnum.OWNER, MemberRoleEnum.ADMIN, MemberRoleEnum.MEMBER])
+  update(
+    @Param("id", ParseIntPipe) id: number,
+    @CurrentMember("workspaceId") workspaceId: number,
+    @Body() updateTaskDto: UpdateTaskDto,
+  ) {
+    return this.taskService.update(id, workspaceId, updateTaskDto);
   }
 
-  @ApiOperation({ summary: "Remove task by id" })
-  @ApiOkResponse({ description: "Returns removed task", type: TaskResponseDto })
-  @ApiNotFoundResponse({ description: "Task not found" })
-  @ApiParam({ name: "id", description: "ID of the task" })
-  @Delete(":id")
-  remove(@Param("id") id: string) {
-    return this.taskService.remove(+id);
-  }
+  // @ApiOperation({ summary: "Remove task by id" })
+  // @ApiOkResponse({ description: "Returns removed task", type: TaskResponseDto })
+  // @ApiNotFoundResponse({ description: "Task not found" })
+  // @ApiParam({ name: "id", description: "ID of the task" })
+  // @Delete(":id")
+  // remove(@Param("id") id: string) {
+  //   return this.taskService.remove(+id);
+  // }
 }

@@ -4,12 +4,12 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
-  Index,
   JoinColumn,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
   type Relation,
+  Unique,
   UpdateDateColumn,
 } from "typeorm";
 import { Member } from "../../member/entities/member.entity.js";
@@ -21,7 +21,7 @@ import { TaskDependency } from "./task-dependency.entity.js";
 import { TagTask } from "../../tag/entities/tag-task.entity.js";
 
 @Entity()
-@Index(["statusId", "position"], { unique: true, where: `"deletedAt" IS NULL` })
+@Unique(["statusId", "position"], { deferrable: "INITIALLY DEFERRED" })
 export class Task {
   @PrimaryGeneratedColumn()
   id: number;
