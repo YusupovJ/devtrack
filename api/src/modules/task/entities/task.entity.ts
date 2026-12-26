@@ -39,7 +39,7 @@ export class Task {
   deadline: Date;
 
   @Column({ type: "int", nullable: true })
-  position: number;
+  position: number | null;
 
   @Column({ type: "int", nullable: true })
   assignedId: number;
@@ -84,7 +84,7 @@ export class Task {
   project: Relation<Project>;
 
   @Column({ nullable: true })
-  parentTaskId: number;
+  parentTaskId: number | null;
 
   @ManyToOne(() => Task, (task) => task.subtasks, {
     nullable: true,
@@ -92,7 +92,7 @@ export class Task {
     onUpdate: "CASCADE",
   })
   @JoinColumn({ name: "parentTaskId" })
-  parentTask: Relation<Task>;
+  parentTask: Relation<Task> | null;
 
   @OneToMany(() => Task, (task) => task.parentTask)
   subtasks: Task[];

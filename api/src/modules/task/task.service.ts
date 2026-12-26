@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { CreateTaskDto } from "./dto/create-task.dto.js";
 import { UpdateTaskDto } from "./dto/update-task.dto.js";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -60,8 +60,8 @@ export class TaskService {
 
         if (!parentTaskExists) throw new NotFoundException("Parent task not found");
       }
-      const maxPosition = await manager.maximum(Task, "position", { statusId: status.id });
-      const nextPosition = (maxPosition ?? 0) + 1;
+
+      const nextPosition = await this.getNextPosition(manager, status.id);
 
       const newTask = manager.create(Task, {
         ...createTaskDto,
@@ -156,9 +156,21 @@ export class TaskService {
           throw new BadRequestException("Task cannot be its own parent");
         }
         const exists = await manager.exists(Task, {
-          where: { id: updateTaskDto.parentTaskId, project: { workspaceId } },
+          where: { id: updateTaskDto.parentTaskId, projectId: task.projectId },
         });
         if (!exists) throw new NotFoundException("Parent task not found");
+
+        let ancestorId: number | null = updateTaskDto.parentTaskId;
+        while (ancestorId) {
+          if (ancestorId === task.id) {
+            throw new BadRequestException("Task cannot be a child of its own subtask");
+          }
+          const ancestor: Task | null = await manager.findOne(Task, {
+            where: { id: ancestorId },
+            select: { id: true, parentTaskId: true },
+          });
+          ancestorId = ancestor?.parentTaskId ?? null;
+        }
       }
 
       const targetStatusId = updateTaskDto.statusId ?? task.statusId;
@@ -174,6 +186,42 @@ export class TaskService {
     });
   }
 
+  async remove(id: number, workspaceId: number) {
+    return this.datasource.transaction(async (manager) => {
+      const task = await manager.findOne(Task, {
+        where: { id, project: { workspaceId } },
+        select: { id: true, statusId: true, position: true },
+      });
+
+      if (!task) throw new NotFoundException("Task not found");
+
+      await manager.findOne(Status, {
+        where: { id: task.statusId },
+        select: { id: true },
+        lock: { mode: "for_no_key_update" },
+      });
+
+      const current = await manager.findOne(Task, {
+        where: { id, statusId: task.statusId },
+        select: { id: true, position: true },
+      });
+      if (!current) throw new ConflictException("Task was changed, try again");
+
+      await manager.update(Task, id, {
+        deletedAt: new Date(),
+        position: null,
+      });
+
+      await this.closeGap(manager, task.statusId, current.position);
+    });
+  }
+
+  /**
+   * @param manager - Entity manager
+   * @param task - Task that's being moved
+   * @param targetStatusId - Where task will be moving to
+   * @param requestedPosition - Position where task will be moved to (if not provided will be moved to the end)
+   */
   private async moveTask(manager: EntityManager, task: Task, targetStatusId: number, requestedPosition?: number) {
     const ids = [...new Set([task.statusId, targetStatusId])].sort((a, b) => a - b);
     for (const statusId of ids) {
@@ -185,17 +233,18 @@ export class TaskService {
       if (!status) throw new NotFoundException("Status not found");
     }
 
-    await manager.update(
-      Task,
-      { statusId: task.statusId, position: MoreThan(task.position) },
-      { position: () => "position - 1" },
-    );
-
-    const max = await manager.maximum(Task, "position", {
-      statusId: targetStatusId,
-      id: Not(task.id),
+    const current = await manager.findOne(Task, {
+      where: { id: task.id, statusId: task.statusId },
+      select: { id: true, position: true },
     });
-    const nextPosition = (max ?? 0) + 1;
+
+    if (!current) throw new ConflictException("Task was changed, try again");
+
+    task.position = current.position;
+
+    await this.closeGap(manager, task.statusId, task.position);
+
+    const nextPosition = await this.getNextPosition(manager, targetStatusId, task.id);
     const finalPosition = Math.min(requestedPosition ?? nextPosition, nextPosition);
 
     await manager.update(
@@ -206,5 +255,40 @@ export class TaskService {
 
     task.statusId = targetStatusId;
     task.position = finalPosition;
+  }
+
+  /**
+   * @param manager - Entity manager
+   * @param statusId - In which status position will be changed
+   * @param position - From which task position's will be changed
+   */
+  private async closeGap(manager: EntityManager, statusId: number, position: number | null) {
+    if (position === null) return;
+
+    await manager.update(
+      Task,
+      { statusId: statusId, position: MoreThan(position) },
+      { position: () => "position - 1" },
+    );
+  }
+
+  /**
+   *
+   * @param manager - Entity manager
+   * @param statusId - In which status we're getting next position
+   * @param excludeTaskId - Which task shouldn't been considered
+   * @returns Next position in status
+   */
+  private async getNextPosition(manager: EntityManager, statusId: number, excludeTaskId?: number) {
+    const lastTask = await manager.findOne(Task, {
+      where: {
+        statusId,
+        ...(excludeTaskId !== undefined && { id: Not(excludeTaskId) }),
+      },
+      order: { position: "DESC" },
+      select: { id: true, position: true },
+    });
+
+    return (lastTask?.position ?? 0) + 1;
   }
 }

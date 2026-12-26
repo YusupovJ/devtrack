@@ -10,6 +10,7 @@ export class TaskResponseDto extends PickType(Task, [
   "assignedId",
   "assignedById",
   "statusId",
+  "position",
   "projectId",
   "parentTaskId",
   "createdAt",

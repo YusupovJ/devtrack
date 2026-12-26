@@ -1,10 +1,24 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ParseIntPipe } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  ParseIntPipe,
+  HttpCode,
+  HttpStatus,
+} from "@nestjs/common";
 import { TaskService } from "./task.service.js";
 import { CreateTaskDto } from "./dto/create-task.dto.js";
 import { UpdateTaskDto } from "./dto/update-task.dto.js";
 import {
   ApiBadRequestResponse,
+  ApiConflictResponse,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -55,6 +69,7 @@ export class TaskController {
   @ApiOkResponse({ description: "Returns updated task", type: TaskResponseDto })
   @ApiNotFoundResponse({ description: "Project, status, assignee, parent task not found" })
   @ApiBadRequestResponse({ description: "Task cannot be its own parent" })
+  @ApiConflictResponse({ description: "Task was changed, try again" })
   @ApiParam({ name: "id", description: "ID of the task" })
   @Patch(":id")
   @CheckMembership([MemberRoleEnum.OWNER, MemberRoleEnum.ADMIN, MemberRoleEnum.MEMBER])
@@ -66,12 +81,15 @@ export class TaskController {
     return this.taskService.update(id, workspaceId, updateTaskDto);
   }
 
-  // @ApiOperation({ summary: "Remove task by id" })
-  // @ApiOkResponse({ description: "Returns removed task", type: TaskResponseDto })
-  // @ApiNotFoundResponse({ description: "Task not found" })
-  // @ApiParam({ name: "id", description: "ID of the task" })
-  // @Delete(":id")
-  // remove(@Param("id") id: string) {
-  //   return this.taskService.remove(+id);
-  // }
+  @ApiOperation({ summary: "Remove task by id" })
+  @ApiNoContentResponse({ description: "Removes task by id" })
+  @ApiNotFoundResponse({ description: "Task not found" })
+  @ApiConflictResponse({ description: "Task was changed, try again" })
+  @ApiParam({ name: "id", description: "ID of the task" })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Delete(":id")
+  @CheckMembership([MemberRoleEnum.OWNER, MemberRoleEnum.ADMIN, MemberRoleEnum.MEMBER])
+  remove(@Param("id", ParseIntPipe) id: number, @CurrentMember("workspaceId") workspaceId: number) {
+    return this.taskService.remove(id, workspaceId);
+  }
 }
