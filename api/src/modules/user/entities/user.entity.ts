@@ -29,6 +29,9 @@ export class User {
   @Column()
   fullName: string;
 
+  @Column("bool", { default: false })
+  isVerified: boolean;
+
   @OneToMany(() => Session, (session) => session.user)
   sessions: Session[];
 

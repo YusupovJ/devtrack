@@ -1,4 +1,4 @@
-import { LoginOAuth } from "../../../features/oauth";
+import { LoginOAuth } from "../../../features/OAuthButtons";
 import { RegisterForm } from "../../../features/RegisterForm";
 import { Card } from "../../../shared/ui/Card";
 import { Divider } from "../../../shared/ui/Divider";

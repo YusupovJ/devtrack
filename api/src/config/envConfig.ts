@@ -14,4 +14,8 @@ export default () => ({
     refreshSecret: process.env.JWT_REFRESH_SECRET,
     refreshHash: process.env.JWT_REFRESH_HASH,
   },
+  redis: {
+    host: process.env.REDIS_HOST || "localhost",
+    port: parseInt(process.env.REDIS_PORT ?? "", 10) || 6379,
+  },
 });

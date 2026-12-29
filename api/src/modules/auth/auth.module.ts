@@ -6,9 +6,10 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { Session } from "./entities/session.entity.js";
 import { User } from "../user/entities/user.entity.js";
 import { SessionCleanupService } from "./session-cleanup.service.js";
+import { OtpModule } from "../otp/otp.module.js";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Session, User]), UserModule],
+  imports: [TypeOrmModule.forFeature([Session, User]), UserModule, OtpModule],
   controllers: [AuthController],
   providers: [AuthService, SessionCleanupService],
 })

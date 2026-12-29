@@ -25,3 +25,8 @@ export enum SortOrderEnum {
   ASC = "ASC",
   DESC = "DESC",
 }
+
+export interface OtpRecord {
+  email: string;
+  codeHash: string;
+}

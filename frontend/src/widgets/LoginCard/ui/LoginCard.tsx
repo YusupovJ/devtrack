@@ -1,7 +1,7 @@
-import { LoginOAuth } from "../../../features/oauth";
 import { Divider } from "../../../shared/ui/Divider";
 import { LoginForm } from "../../../features/LoginForm";
 import { Card } from "../../../shared/ui/Card";
+import { LoginOAuth } from "../../../features/OAuthButtons";
 
 export const LoginCard = () => {
   return (
