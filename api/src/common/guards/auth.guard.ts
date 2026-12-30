@@ -1,5 +1,5 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common";
-import { JWTService } from "../services/jwt.service.js";
+import { JWTService } from "../modules/jwt/jwt.service.js";
 import { AuthRequest } from "../types/index.js";
 
 @Injectable()

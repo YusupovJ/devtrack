@@ -7,19 +7,33 @@ export class OtpStore {
   constructor(private readonly redis: Redis) {}
 
   save(id: string, otpRecord: OtpRecord, ttlSeconds: number) {
-    return this.redis.set(this.key(id), JSON.stringify(otpRecord), "EX", ttlSeconds);
+    return this.redis.set(this.otpKey(id), JSON.stringify(otpRecord), "EX", ttlSeconds);
   }
 
   async find(id: string): Promise<OtpRecord | null> {
-    const record = await this.redis.get(this.key(id));
+    const record = await this.redis.get(this.otpKey(id));
     return record ? JSON.parse(record) : null;
   }
 
   delete(id: string) {
-    return this.redis.del(this.key(id));
+    return this.redis.del(this.otpKey(id));
   }
 
-  private key(id: string) {
+  async incrementAttempts(id: string, ttlSeconds: number) {
+    const key = this.attemptsKey(id);
+    const results = await this.redis.multi().incr(key).expire(key, ttlSeconds).exec();
+
+    const [error, attempts] = results![0];
+    if (error) throw error;
+
+    return attempts as number;
+  }
+
+  private otpKey(id: string) {
     return `otp:register:${id}`;
+  }
+
+  private attemptsKey(id: string) {
+    return `${this.otpKey(id)}:attempts`;
   }
 }

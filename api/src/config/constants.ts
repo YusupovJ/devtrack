@@ -10,3 +10,7 @@ export const ACCESS_EXPIRES_IN_SECONDS = 15 * 60;
 
 // Max value in PostgreSQL for integer type (int32)
 export const INT4_MAX = 2_147_483_647;
+
+export const OTP_LENGTH = 6;
+export const OTP_EXPIRES_IN_SECONDS = 15 * 60;
+export const OTP_MAX_ATTEMPTS = 5;

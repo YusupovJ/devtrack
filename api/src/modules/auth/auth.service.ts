@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, UnauthorizedException } from "@nestjs/common";
 import { LoginDto } from "./dto/login.dto.js";
 import { UserService } from "../user/user.service.js";
-import { JWTService } from "../../common/services/jwt.service.js";
+import { JWTService } from "../../common/modules/jwt/jwt.service.js";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { Session } from "./entities/session.entity.js";

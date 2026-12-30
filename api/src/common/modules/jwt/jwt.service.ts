@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import jwt, { type SignOptions } from "jsonwebtoken";
-import { type ITokenPayload } from "../types/index.js";
+import { type ITokenPayload } from "../../types/index.js";
 import { createHmac, timingSafeEqual } from "crypto";
-import { ACCESS_EXPIRES_IN_SECONDS, REFRESH_EXPIRES_IN_SECONDS } from "../../config/constants.js";
+import { ACCESS_EXPIRES_IN_SECONDS, REFRESH_EXPIRES_IN_SECONDS } from "../../../config/constants.js";
 
 @Injectable()
 export class JWTService {

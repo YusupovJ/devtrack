@@ -28,5 +28,5 @@ export enum SortOrderEnum {
 
 export interface OtpRecord {
   email: string;
-  codeHash: string;
+  hashedOtp: string;
 }

@@ -16,8 +16,8 @@ import { TagModule } from "../tag/tag.module.js";
 import { TaskModule } from "../task/task.module.js";
 import { CommentModule } from "../comment/comment.module.js";
 import { AttachmentModule } from "../attachment/attachment.module.js";
-import { JWTModule } from "../../common/services/jwt.module.js";
-import { RedisModule } from "../../common/redis/redis.module.js";
+import { JWTModule } from "../../common/modules/jwt/jwt.module.js";
+import { RedisModule } from "../../common/modules/redis/redis.module.js";
 
 @Module({
   imports: [
