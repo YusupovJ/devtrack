@@ -19,4 +19,8 @@ export default () => ({
     port: parseInt(process.env.REDIS_PORT ?? "", 10) || 6379,
   },
   otpSecret: process.env.OTP_SECRET,
+  mail: {
+    url: process.env.MAIL_URL,
+    from: process.env.MAIL_FROM,
+  },
 });

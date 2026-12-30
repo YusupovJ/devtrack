@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
 import { Redis } from "ioredis";
 import { OtpRecord } from "../../common/types/index.js";
 
@@ -29,11 +29,20 @@ export class OtpStore {
     return attempts as number;
   }
 
+  async setDelay(email: string, ttlSeconds: number) {
+    const value = await this.redis.set(this.delayKey(email), 1, "EX", ttlSeconds, "NX");
+    if (!value) throw new HttpException("Too Many Requests", HttpStatus.TOO_MANY_REQUESTS);
+  }
+
   private otpKey(id: string) {
     return `otp:register:${id}`;
   }
 
   private attemptsKey(id: string) {
     return `${this.otpKey(id)}:attempts`;
+  }
+
+  private delayKey(email: string) {
+    return `otp:delay:${email}`;
   }
 }

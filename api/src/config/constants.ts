@@ -14,3 +14,12 @@ export const INT4_MAX = 2_147_483_647;
 export const OTP_LENGTH = 6;
 export const OTP_EXPIRES_IN_SECONDS = 15 * 60;
 export const OTP_MAX_ATTEMPTS = 5;
+export const OTP_DELAY_IN_SECONDS = 60; // seconds
+
+export const LOGIN_SOFT_ATTEMPTS = 50;
+export const LOGIN_STRICT_ATTEMPTS = 5;
+export const LOGIN_ATTEMPTS_DELAY_IN_SECONDS = 30 * 60;
+
+// BullMQ names
+export const BULL_OTP_QUEUE = "otp-queue";
+export const BULL_SEND_OTP_JOB = "send-otp";

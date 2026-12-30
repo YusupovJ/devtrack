@@ -7,10 +7,12 @@ import { Session } from "./entities/session.entity.js";
 import { User } from "../user/entities/user.entity.js";
 import { SessionCleanupService } from "./session-cleanup.service.js";
 import { OtpModule } from "../otp/otp.module.js";
+import { EmailModule } from "../email/email.module.js";
+import { AuthStore } from "./auth.store.js";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Session, User]), UserModule, OtpModule],
+  imports: [TypeOrmModule.forFeature([Session, User]), UserModule, OtpModule, EmailModule],
   controllers: [AuthController],
-  providers: [AuthService, SessionCleanupService],
+  providers: [AuthService, SessionCleanupService, AuthStore],
 })
 export class AuthModule {}

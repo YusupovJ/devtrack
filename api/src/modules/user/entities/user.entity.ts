@@ -5,6 +5,7 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  Index,
   OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -31,6 +32,10 @@ export class User {
 
   @Column("bool", { default: false })
   isVerified: boolean;
+
+  @Column("varchar", { nullable: true })
+  @Index()
+  verificationId: string | null;
 
   @OneToMany(() => Session, (session) => session.user)
   sessions: Session[];

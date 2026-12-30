@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { OtpStore } from "./otp.store.js";
 import { ConfigService } from "@nestjs/config";
-import { OTP_EXPIRES_IN_SECONDS, OTP_LENGTH, OTP_MAX_ATTEMPTS } from "../../config/constants.js";
+import { OTP_DELAY_IN_SECONDS, OTP_EXPIRES_IN_SECONDS, OTP_LENGTH, OTP_MAX_ATTEMPTS } from "../../config/constants.js";
 import { createHmac, randomInt, randomUUID, timingSafeEqual } from "crypto";
 
 @Injectable()
@@ -10,12 +10,14 @@ export class OtpService {
 
   constructor(
     private readonly otpStore: OtpStore,
-    private readonly configService: ConfigService,
+    configService: ConfigService,
   ) {
     this.otpSecret = configService.getOrThrow<string>("otpSecret");
   }
 
   async issue(email: string) {
+    await this.otpStore.setDelay(email, OTP_DELAY_IN_SECONDS);
+
     const id = randomUUID();
 
     const otp = this.generateOtp();
@@ -36,7 +38,7 @@ export class OtpService {
     if (!otpRecord) throw this.invalidCode();
 
     const attempts = await this.otpStore.incrementAttempts(id, OTP_EXPIRES_IN_SECONDS);
-    if (attempts > OTP_MAX_ATTEMPTS) throw this.invalidCode();
+    if (attempts > OTP_MAX_ATTEMPTS) throw new BadRequestException("Too many wrong attempts, request a new code")
 
     const compareOtp = this.compareOtp(id, otp, otpRecord?.hashedOtp);
     if (!compareOtp) throw this.invalidCode();
@@ -48,14 +50,9 @@ export class OtpService {
   }
 
   private generateOtp(): string {
-    const nodeEnv = this.configService.get<string>("nodeEnv");
     const otp = randomInt(0, 10 ** OTP_LENGTH)
       .toString()
       .padStart(OTP_LENGTH, "0");
-
-    if (nodeEnv === "dev") {
-      console.log(otp);
-    }
 
     return otp;
   }

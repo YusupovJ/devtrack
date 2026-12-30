@@ -72,7 +72,7 @@ export class UserService {
     await this.userRepo.softDelete({ id });
   }
 
-  private async hashPassword(password: string) {
+  async hashPassword(password: string) {
     const salt = await genSalt(SALT_ROUNDS);
     return await hash(password, salt);
   }

@@ -13,7 +13,9 @@
           "dtoFileNameSuffix": [".dto.ts", ".entity.ts"]
         }
       }
-    ]
+    ],
+    "assets": ["mail/templates/**/*"],
+    "watchAssets": true
   },
   "generateOptions": {
     "baseDir": "modules"

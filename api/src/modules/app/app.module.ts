@@ -18,6 +18,7 @@ import { CommentModule } from "../comment/comment.module.js";
 import { AttachmentModule } from "../attachment/attachment.module.js";
 import { JWTModule } from "../../common/modules/jwt/jwt.module.js";
 import { RedisModule } from "../../common/modules/redis/redis.module.js";
+import { BullModule } from "@nestjs/bullmq";
 
 @Module({
   imports: [
@@ -29,6 +30,18 @@ import { RedisModule } from "../../common/modules/redis/redis.module.js";
       imports: [ConfigModule],
       useClass: TypeOrmConfigService,
       inject: [ConfigService],
+    }),
+    BullModule.forRootAsync({
+      inject: [ConfigService],
+      imports: [ConfigModule],
+      useFactory(configService: ConfigService) {
+        return {
+          connection: {
+            host: configService.getOrThrow<string>("redis.host"),
+            port: configService.getOrThrow<string>("redis.port"),
+          },
+        };
+      },
     }),
     RedisModule,
     JWTModule,

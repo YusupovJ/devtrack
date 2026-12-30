@@ -30,3 +30,8 @@ export interface OtpRecord {
   email: string;
   hashedOtp: string;
 }
+
+export interface OtpJobData {
+  email: string;
+  otp: string;
+}
